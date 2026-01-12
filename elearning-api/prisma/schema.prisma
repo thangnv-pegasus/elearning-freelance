@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int          @id @default(autoincrement())
+  fullName   String       @map("full_name") @db.VarChar
+  email      String       @db.VarChar
+  phone      String       @db.VarChar
+  password   String       @db.VarChar
+  status     Int
+  role       Int          // 1-admin, 2-user
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+  deletedAt  DateTime?    @map("deleted_at")
+
+  userCourses UserCourse[]
+
+  @@map("users")
+}
+
+model UserCourse {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  courseId  Int       @map("course_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@map("user_course")
+}
+
+model Course {
+  id        Int       @id @default(autoincrement())
+  slug      String    @unique @db.VarChar
+  name      String    @db.VarChar
+  maxSize   Int       @map("max_size")
+  status    String    @db.VarChar
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  userCourses  UserCourse[]
+  courseImages CourseImage[]
+  topics       Topic[]
+
+  @@map("courses")
+}
+
+model CourseImage {
+  id        Int       @id @default(autoincrement())
+  courseId  Int       @map("course_id")
+  imageKey  String    @map("image_key") @db.VarChar
+  url       String    @db.VarChar
+  type      Int
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@map("course_image")
+}
+
+model Topic {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar
+  courseId  Int       @map("course_id")
+  expiredAt DateTime  @map("expired_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  course   Course    @relation(fields: [courseId], references: [id])
+  lessons  Lesson[]
+
+  @@map("topic")
+}
+
+model Lesson {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar
+  type      Int
+  topicId   Int       @map("topic_id")
+  status    Int
+  expiredAt DateTime  @map("expired_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  topic Topic @relation(fields: [topicId], references: [id])
+
+  @@map("lession")
+}
